@@ -1,13 +1,13 @@
 CFLAGS = -std=c++17 -O2
 LDFLAGS = -lglfw -lGL -lX11 -lpthread -lXrandr -lXi -ldl
 
-OpenGLTest: main.cpp
-	g++ $(CFLAGS) -o ./bin/test *.cpp include/*.cpp glad/src/glad.c $(LDFLAGS)
+compile:
+	g++ $(CFLAGS) -o ./bin/program *.cpp include/*.cpp include/imgui/*.cpp glad/src/glad.c $(LDFLAGS)
 
-.PHONY: test clean
 
-test: test
-	./test
+run:
+	./bin/program
 
 clean:
-	rm -f test
+	rm -f ./bin/program
+	rm imgui.ini

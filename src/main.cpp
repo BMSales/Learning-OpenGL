@@ -2,12 +2,33 @@
 #include <math.h>
 #include <unistd.h>
 
-#include "glad/include/glad/glad.h"
-#include <GLFW/glfw3.h>
 #include "./include/shader.hpp"
+#include "./include/imgui/imgui.h"
+#include "./include/imgui/imgui_impl_glfw.h"
+#include "./include/imgui/imgui_impl_opengl3.h"
+
+#include <GLFW/glfw3.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "./include/stb_image.h"
+
+
+void MyImGuiWindow(){
+  ImGui::SetNextWindowSize(ImVec2(500.0f, 500.0f), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowPos(ImVec2(400.0f, 300.0f), ImGuiCond_FirstUseEver);
+
+  ImGuiWindowFlags flags = ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoResize;
+
+  static char text[1024 * 16] = "test\n";
+  if(ImGui::Begin("TEST", nullptr, flags)){
+    ImGui::InputTextMultiline("test", text, IM_ARRAYSIZE(text), ImVec2(-FLT_MIN, 200.0f), ImGuiInputTextFlags_AllowTabInput);
+    if(ImGui::Button("PRINT")){
+      std::cout << text << std::endl;
+    }
+  }
+
+  ImGui::End();
+}
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height){
   glViewport(0, 0, width, height);
@@ -41,6 +62,16 @@ int main(){
     return -1;
   }
 
+  IMGUI_CHECKVERSION();
+  ImGui::CreateContext();
+  ImGuiIO& io = ImGui::GetIO();
+  io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+  io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+  // io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+
+  ImGui_ImplGlfw_InitForOpenGL(window, true);
+  ImGui_ImplOpenGL3_Init();
+
   float vertices[] = {
      0.5f, 0.5f, 0.0f,    1.0f, 0.0f, 0.0f,   1.0f, 1.0f,
      0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,
@@ -71,7 +102,7 @@ int main(){
 
   //load and generate the texture
   int width, height, nrChannels;
-  unsigned char* data = stbi_load("./textures/container.jpg", &width, &height, &nrChannels, 0);
+  unsigned char* data = stbi_load("./textures/wall.jpg", &width, &height, &nrChannels, 0);
   if(data){
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
@@ -122,19 +153,32 @@ int main(){
 
     shaderProgram.use();
 
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture);
+    // glActiveTexture(GL_TEXTURE0);
+    // glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(VAO);
 
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
     glBindVertexArray(0);
 
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+    // ImGui::ShowDemoWindow();
+
+    MyImGuiWindow();
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
     processInput(window);
     glfwSwapBuffers(window);
     glfwPollEvents();
   }
 
+  ImGui_ImplOpenGL3_Shutdown();
+  ImGui_ImplGlfw_Shutdown();
+  ImGui::DestroyContext();
   glfwTerminate();
   return 0;
 }
