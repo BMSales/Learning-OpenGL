@@ -1,5 +1,5 @@
 {
-  description = "OpenGL Dev Environment";
+  description = "LearnOpenGL Dev Environment";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
@@ -14,6 +14,7 @@
       devShell = pkgs.mkShell {
         buildInputs = with pkgs; [
           glfw3
+          gcc
           gnumake
 
           libX11
